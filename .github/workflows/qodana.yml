@@ -1,0 +1,24 @@
+name: Qodana
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  qodana:
+    name: Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}  # to check out the actual pull request commit, not the merge commit
+          fetch-depth: 0  # a full history is required for pull request analysis
+      - name: 'Qodana Scan'
+        uses: JetBrains/qodana-action@27de2a744479d1d731934eeaf79287575ebc5dd3 #v2025.2.1
+        with:
+          # https://youtrack.jetbrains.com/issue/QD-6342 – no option to disable emojis
+          post-pr-comment: false
+        env:
+          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
